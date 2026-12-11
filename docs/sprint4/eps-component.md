@@ -6,7 +6,7 @@ Representation exercised: **NOS3 / software only**. This is development evidence
 
 ## 1. Summary
 
-The custom `sentinelbio_flatsat_eps` component is the **configured EPS** in the Sentinel-Bio+ NOS3 mission. It replaces the stock `generic_eps` simulator in the active simulator configuration and runs as the `SB_EPS` cFS app.
+In this BL-02 checkout, the custom `sentinelbio_flatsat_eps` model replaces the stock `generic_eps` simulator and the `SB_EPS` cFS app publishes housekeeping to COSMOS. The [dedicated digital FlatSat](../flatsat/install-and-run.md) uses the simulator with its own `fs_eps` cFS app.
 
 | Item | Value |
 |---|---|
@@ -17,12 +17,12 @@ The custom `sentinelbio_flatsat_eps` component is the **configured EPS** in the 
 | Sensor model | Three TI INA219 current/power monitors, one per regulated rail |
 | Ground target | `SENTINELBIO_FLATSAT_EPS` (COSMOS), plus XTCE for YAMCS |
 | Integrated on | NOS3 commit `5a3bdee6be9a2c67fdf994ae6db56d5c60395302`, cFS, single spacecraft |
-| Installed | November 18, 2026 (installer backup `nos3/sentinelbio_eps_backups/20261118_022933_481044/`) |
+| Installed for the recorded checkout | November 18, 2026 |
 | Baseline | `SBP-NOS3-BL-02` (candidate). See [configuration control](../baseline/config-control.md) |
 
 ## 2. What the model does
 
-The model represents a regulated power distribution with three fixed rails. The rail voltages are defined in the simulator configuration and do not change during a run. Rail current is also stationary (constant) unless a load pulse is applied (see §4).
+The BL-02 checkout modeled three fixed regulator rails with a steady current on each rail. The manual checkout also recorded a load-pulse test on the VM (see §4).
 
 | Rail | Defined voltage | Default steady load | Default power | NOS Engine bus | INA219 address | cFS HWLIB handle |
 |---|---|---|---|---|---|---|
@@ -79,7 +79,7 @@ Integration points changed by the installer (all inside `nos3/`, listed for trac
 
 ## 4. Demonstrated behavior
 
-Recorded in [TR-20261120-01](../../evidence/test-records/2026-11-20-sentinelbio-eps-checkout.md).
+Manual observations from [TR-20261120-01](../../evidence/test-records/2026-11-20-sentinelbio-eps-checkout.md).
 
 | Capability | Result |
 |---|---|
@@ -89,22 +89,20 @@ Recorded in [TR-20261120-01](../../evidence/test-records/2026-11-20-sentinelbio-
 | `SENTINELBIO_FLATSAT_EPS_NOOP_CC` | EPS app receives NOOP commands |
 | Fixed rail voltages | 12 V, 5 V, and 3.3 V rails report their defined voltages |
 | Stationary current | Rail currents hold at the configured steady load when no pulse is applied |
-| Load pulses | The hardware simulator can apply "pulses" of more or less load on any rail. A pulse was observed in the HK packets as an increase in the pulsed rail's current |
+| Load pulses | The tester reported an increase in the pulsed rail’s current in housekeeping telemetry |
 
 ## 5. Known limitations and open items
 
 | ID | Item | Action |
 |---|---|---|
 | EPS-OI-01 | The load-pulse feature is used in the working VM, but the committed simulator source (`sim/src/sentinelbio_flatsat_eps_hardware_model.cpp`) and the component README still describe a steady-state model with no pulse command. | Commit the pulse-capable simulator source and document the pulse command syntax (rail, magnitude, duration) |
-| EPS-OI-02 | HK, NOOP, and pulse results do not yet have attached screenshots or logs. | Add COSMOS Packet Viewer screenshots and FSW/simulator logs to `evidence/` |
 | EPS-OI-03 | No comparison yet against FlatSat EPS hardware or an Arduino emulator (§7.4 "compare the NOS3 model outputs with the emulator/FlatSat behavior for at least one controlled case"). | Run one controlled case on the FlatSat INA219 path or an Arduino emulator using the same packet definition |
 | EPS-OI-04 | Rail values are assumptions, not measured FlatSat or EnduroSat EPS data. | Replace with measured FlatSat values and selected flight EPS rail limits |
 | EPS-OI-05 | No automated/scripted end-to-end test with raw results in the VM (component unit tests exist under `nos3/components/sentinelbio_flatsat_eps/tests/`). | Add a scripted HK/NOOP/pulse check and store its raw output |
 | EPS-OI-06 | `SENTINELBIO_FLATSAT_EPS_SWITCH_CC` exists only for packet compatibility and is rejected (no switchable rails). | Define switch behavior if rail switching is needed for Sprint 6 fault cases |
-| EPS-OI-07 | Build/run instructions for this new NOS3 configuration are not written yet. | Write the BL-02 build/run guide |
 
 ## 6. Related documents
 
 - [EPS interface definition](../interfaces/eps-interface-definition.md) (command and telemetry contract)
-- Component documentation inside the code tree: `nos3/components/sentinelbio_flatsat_eps/README.md`, `INSTALL.md`, `docs/PROTOCOL.md`, `docs/VALIDATION.md`
+- [BL-02 component installation and checkout](../../nos3/components/sentinelbio_flatsat_eps/INSTALL.md) and [component documentation](../../nos3/components/sentinelbio_flatsat_eps/README.md)
 - [Sprint 3 architecture note](../sprint3/architecture-note.md)

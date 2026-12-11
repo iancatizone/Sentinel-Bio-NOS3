@@ -10,19 +10,21 @@
 | Representation exercised | NOS3 / software only |
 | Environment | NOS3 Vagrant VM (Ubuntu 22.04.4) in VirtualBox 7.2; NOS3 in Docker containers |
 | Configuration used | `cfg/nos3-mission.xml` default (cFS, COSMOS); `sc-mission-config.xml` with `eps/enable = true`; `sentinelbio_flatsat_eps_sim` as the EPS simulator |
-| Procedure followed | `nos3/components/sentinelbio_flatsat_eps/INSTALL.md` §4 (launch and full-path checks). BL-02 build/run guide not yet written |
+| Procedure followed | [EPS installation and checkout](../../nos3/components/sentinelbio_flatsat_eps/INSTALL.md#4-launch-and-prove-the-full-path) |
 
-## Results
+## Manual observations
 
-| Test | Expected result | Observed result | Pass / Fail | Evidence |
-|---|---|---|---|---|
-| 1. EPS is the configured EPS | `SB_EPS` app and `sentinelbio_flatsat_eps_sim` start in place of the generic EPS | Custom EPS app and simulator run as the mission EPS | Pass | To attach (FSW syslog, EPS Sim tab) |
-| 2. Periodic HK | `SENTINELBIO_FLATSAT_EPS_HK_TLM` received at a fixed rate | HK published every 1 second | Pass | To attach (Packet Viewer screenshot with receive count/time) |
-| 3. Commanded HK | `SENTINELBIO_FLATSAT_EPS_REQ_HK` produces an HK packet | Command works; HK packet returned | Pass | To attach |
-| 4. NOOP | FSW NOOP receipt event; `CMD_COUNT` increments | EPS app receives NOOP commands | Pass | To attach (event message, `CMD_COUNT` before/after) |
-| 5. Rail voltages | 12000 / 5000 / 3300 mV, constant | Defined regulator voltages of 12 V, 5 V, and 3.3 V reported | Pass | To attach |
-| 6. Stationary current | Rail currents constant at configured load with no pulse | Current stationary | Pass | To attach |
-| 7. Load pulse | Pulsed rail's current changes in HK; voltage stays fixed | Current increase seen in HK packets when a rail was pulsed | Pass | To attach (HK before/during pulse; simulator pulse command) |
+These results were reported by the tester. The record remains unsigned.
+
+| Test | Expected result | Observed result |
+|---|---|---|
+| 1. EPS is the configured EPS | `SB_EPS` app and `sentinelbio_flatsat_eps_sim` start in place of the generic EPS | Custom EPS app and simulator run as the mission EPS |
+| 2. Periodic HK | `SENTINELBIO_FLATSAT_EPS_HK_TLM` received at a fixed rate | HK published every 1 second |
+| 3. Commanded HK | `SENTINELBIO_FLATSAT_EPS_REQ_HK` produces an HK packet | Command works; HK packet returned |
+| 4. NOOP | FSW NOOP receipt event; `CMD_COUNT` increments | EPS app receives NOOP commands |
+| 5. Rail voltages | 12000 / 5000 / 3300 mV, constant | Defined regulator voltages of 12 V, 5 V, and 3.3 V reported |
+| 6. Stationary current | Rail currents constant at configured load with no pulse | Current stationary |
+| 7. Load pulse | Pulsed rail's current changes in HK; voltage stays fixed | Current increase seen in HK packets when a rail was pulsed |
 
 ## Deviations from the procedure
 
@@ -32,11 +34,3 @@
 
 - Software-only result. No comparison yet with FlatSat EPS hardware or an Arduino emulator.
 - Rail voltages and loads are simulation assumptions, not measured FlatSat or flight EPS values.
-- Per [configuration control](../../docs/baseline/config-control.md) §4, each Pass needs an attached log or screenshot before sign-off.
-
-## Sign-off
-
-| Role | Name | Date |
-|---|---|---|
-| Tester | Ian Catizone | |
-| Reviewer | | |

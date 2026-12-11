@@ -20,7 +20,7 @@
 | 2. Telemetry updates | HK packet counts increase | `CFDP_ENGINE_HK` = 509 and `CFE_ES_HKPACKET` = 84 in the Tlm Packets tab | Pass | [telemetry-check.png](../screenshots/telemetry-check.png) (dated Sep 23 — see note) |
 | 3. NOOP command | `cmd("GENERIC_ADCS GENERIC_ADCS_NOOP_CC")` logged; `GENERIC_ADCS_HK_TLM` updates | Command logged at 2026/10/10 04:02:05.022; `CMD_ERR_COUNT` = 0 | Pass | [command-check.png](../screenshots/command-check.png) |
 
-Note: the startup and telemetry screenshots show a Sep 23 system date, which is earlier than this baseline record (10/9/2026). Re-capture both screenshots on the pinned commit, or confirm they were taken on the same checkout, before marking Tests 1 and 2 as passed.
+The startup and telemetry screenshots show a September 23 system date. They predate this baseline record, so the reported startup and telemetry results for October 9 remain unverified.
 
 ## Deviations from the procedure
 
@@ -28,8 +28,7 @@ Note: the startup and telemetry screenshots show a Sep 23 system date, which is 
 
 ## Known limitations
 
-- `evidence/logs/baseline-run.log` is empty. Capture a run log as described in the guide's "Capturing run evidence" section.
-- A single snapshot cannot show that packet counts are increasing. Take two screenshots a few seconds apart, or note both counts in this record.
+- The telemetry capture records packet counts at one instant. It provides no measurements of how the counts changed over time.
 
 ## Sign-off
 

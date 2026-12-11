@@ -13,4 +13,4 @@
 - [ ] Relative links work
 - [ ] `evidence/baseline-versions.txt` updated (if the baseline changed)
 - [ ] New test record added under `evidence/test-records/` (if the baseline changed)
-- [ ] README deliverable table updated (if a deliverable's status changed)
+- [ ] Project documentation updated (if the change affects setup or operation)
