@@ -1,0 +1,21 @@
+[Unit]
+Description=Sentinel Bio FlatSat cFS
+After=network.target
+
+[Service]
+Type=simple
+User=flatsat
+Group=flatsat
+SupplementaryGroups=i2c
+WorkingDirectory=/opt/sentinelbio/cpu1
+Environment=FS_EPS_BACKEND=linux
+Environment=FS_HEALTH_BACKEND=linux
+Environment=FS_BIND=127.0.0.1
+Environment=FS_GROUND_IP=127.0.0.1
+Environment=FS_LOG_DIR=/var/log/sentinelbio
+ExecStart=/opt/sentinelbio/cpu1/core-cpu1 -R PO
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

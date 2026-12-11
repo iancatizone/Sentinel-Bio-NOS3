@@ -1,0 +1,1 @@
+/home/jstar/Desktop/github-nos3/fsw/build-flatsat-native/exe/host/elf2cfetbl

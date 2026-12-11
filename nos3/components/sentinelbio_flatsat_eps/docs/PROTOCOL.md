@@ -31,6 +31,16 @@ power_mW  = power_register × 2
 
 The simulator applies a simple regulator model: it reports the configured nominal output when the bench input is at least `nominal-voltage + dropout-voltage`; below that point it reports `max(0, input-voltage - dropout-voltage)`. This is intentionally a transparent approximation rather than a claim about an unspecified regulator part number.
 
+Rail `current-amps` is the existing downstream load. The model adds a configurable
+OBC startup/nominal profile and can read payload ON/OFF state from the shared
+`FS_LOAD_STATE_FILE`. The default active payload baseline is a provisional 0.10 A
+on 5 V; it represents the synthetic payload's active processing and is separate
+from the physical load modules. RockBLOCK idle and transmit currents are reserved
+for the future radio simulator. Payload module currents are configured per rail and gated
+by `payload-load-modules-enabled`, which is false in the default profile. All load
+values are provisional estimates and should be replaced with measured FlatSat
+values when available.
+
 ## I²C topology
 
 | INA219 | NOS Engine bus | Address | cFS handle |

@@ -1,0 +1,96 @@
+# Isolated FlatSat runtime; no 42, radio, CryptoLib, OnAIR or stock mission apps.
+name: sentinelbio-flatsat
+x-common: &common
+  image: ${FS_NOS_IMAGE:-ivvitc/nos3-64:20261021}
+  volumes:
+    - ${FS_NOS_ROOT:?Set FS_NOS_ROOT to the absolute nos3 directory}:${FS_NOS_ROOT}
+  environment: &environment
+    LD_LIBRARY_PATH: ${FS_NOS_ROOT}/sims/build-flatsat/lib:/usr/local/lib
+    FS_LOAD_STATE_FILE: ${FS_NOS_ROOT}/cfg/flatsat/load-state.txt
+    FS_ROCKBLOCK_STATE_FILE: ${FS_NOS_ROOT}/cfg/flatsat/rockblock-state.txt
+  networks: [flatsat]
+services:
+  engine:
+    <<: *common
+    stdin_open: true
+    tty: true
+    hostname: nos-engine-server
+    networks:
+      flatsat:
+        aliases: [nos-engine-server]
+    command: [/usr/bin/nos_engine_server_standalone, -f, '${FS_NOS_ROOT}/cfg/flatsat/generated/nos3/sims/nos_engine_server_config.json']
+    healthcheck:
+      test: [CMD, python3, -c, 'import socket; socket.create_connection(("nos-engine-server",12001),1).close()']
+      interval: 1s
+      timeout: 2s
+      retries: 30
+  eps-sim:
+    <<: *common
+    working_dir: ${FS_NOS_ROOT}/cfg/flatsat/generated/nos3/sims
+    command: ['${FS_NOS_ROOT}/sims/build-flatsat/bin/nos3-single-simulator', -f, nos3-simulator.xml, sentinelbio_flatsat_eps_sim]
+    depends_on:
+      engine: {condition: service_healthy}
+  # Sentinel Bio ADCS
+  adcs-sim:
+    <<: *common
+    command: [python3, '${FS_NOS_ROOT}/components/sentinelbio_flatsat/adcs/sim/server.py', --bind, '0.0.0.0', --config, '${FS_NOS_ROOT}/cfg/flatsat/adcs-bench.json']
+    ports:
+      - 127.0.0.1:9202:9202/tcp
+    healthcheck:
+      test: [CMD, python3, -c, 'import socket; socket.create_connection(("127.0.0.1",9201),1).close()']
+      interval: 1s
+      timeout: 2s
+      retries: 15
+  fsw:
+    <<: *common
+    sysctls:
+      fs.mqueue.msg_max: "128"
+    hostname: nos-fsw
+    working_dir: ${FS_NOS_ROOT}/fsw/build-flatsat-nos3/exe/cpu1
+    command: [./core-cpu1, -R, PO]
+    environment:
+      <<: *environment
+      FS_BIND: 0.0.0.0
+      FS_GROUND_IP: ${FS_GROUND_IP:-172.31.77.1}
+      FS_HEALTH_BACKEND: sim
+      FS_ADCS_DEVICE_HOST: adcs-sim
+      FS_ADCS_SUN_AXIS: "${FS_ADCS_SUN_AXIS:-1,0,0}"
+      FS_ADCS_NADIR_AXIS: "${FS_ADCS_NADIR_AXIS:-0,0,1}"
+      FS_ADCS_KP: "${FS_ADCS_KP:-1.5e-6}"
+      FS_ADCS_KD: "${FS_ADCS_KD:-4e-6}"
+      FS_ADCS_BDOT: "${FS_ADCS_BDOT:-2500}"
+      FS_ADCS_DIPOLE_MAX: "${FS_ADCS_DIPOLE_MAX:-0.2}"
+    ports:
+      - 127.0.0.1:5010:5010/udp
+      - 127.0.0.1:9002:9002/tcp
+      - 127.0.0.1:9200:9200/tcp
+    cap_add: [SYS_NICE]
+    ulimits:
+      rtprio: 99
+    depends_on:
+      eps-sim: {condition: service_started}
+      adcs-sim: {condition: service_healthy}
+      rockblock: {condition: service_started}
+  rockblock:
+    <<: *common
+    working_dir: ${FS_NOS_ROOT}/cfg/flatsat/generated/nos3/sims
+    command: ['${FS_NOS_ROOT}/sims/build-flatsat/bin/nos3-single-simulator', -f, nos3-simulator.xml, sentinelbio_rockblock_sim]
+    depends_on:
+      engine: {condition: service_healthy}
+  time:
+    <<: *common
+    stdin_open: true
+    tty: true
+    environment:
+      <<: *environment
+      TERM: xterm
+    working_dir: ${FS_NOS_ROOT}/cfg/flatsat/generated/nos3/sims
+    command: ['${FS_NOS_ROOT}/sims/build-flatsat/bin/nos3-single-simulator', -f, nos3-simulator.xml, time]
+    depends_on:
+      fsw: {condition: service_started}
+networks:
+  flatsat:
+    ipam:
+      config:
+        - subnet: 172.31.77.0/24
+          gateway: 172.31.77.1

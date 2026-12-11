@@ -3,10 +3,12 @@
 #include <cstdlib>
 #include <cstring>
 #include <cerrno>
+#include <chrono>
+#include <fstream>
+#include <sstream>
 #include <stdexcept>
 #include <set>
 #include <utility>
-#include <vector>
 
 #include <boost/foreach.hpp>
 
@@ -69,31 +71,52 @@ namespace Nos3
           _input_voltage(config.get("simulator.hardware-model.physical.input-voltage", 14.0)),
           _input_min_voltage(config.get("simulator.hardware-model.physical.input-min-voltage", 12.0)),
           _input_max_voltage(config.get("simulator.hardware-model.physical.input-max-voltage", 16.0)),
-          _input_current_limit_amps(config.get(
-              "simulator.hardware-model.physical.input-current-limit-amps", 2.0)),
-          _converter_efficiency(config.get(
-              "simulator.hardware-model.physical.converter-efficiency", 0.90)),
-          _loads(),
+          _obc_startup_seconds(config.get(
+              "simulator.hardware-model.physical.loads.obc-startup-seconds", 15.0)),
+          _payload_load_modules_enabled(config.get(
+              "simulator.hardware-model.physical.loads.payload-load-modules-enabled", false)),
+          _load_state_file(std::getenv("FS_LOAD_STATE_FILE") != nullptr
+                               ? std::getenv("FS_LOAD_STATE_FILE")
+                               : ""),
+          _payload_on(false),
+          _rockblock_mode(RockblockMode::OFF),
           _start_time(std::chrono::steady_clock::now())
     {
         const std::string connection = config.get("common.nos-connection-string",
                                                   "tcp://127.0.0.1:12001");
 
         if (!std::isfinite(_input_voltage) || !std::isfinite(_input_min_voltage) ||
-            !std::isfinite(_input_max_voltage) || !std::isfinite(_input_current_limit_amps) ||
-            !std::isfinite(_converter_efficiency) || _input_voltage < 0.0 ||
+            !std::isfinite(_input_max_voltage) || _input_voltage < 0.0 ||
             _input_min_voltage < 0.0 || _input_min_voltage > _input_max_voltage)
         {
             throw std::invalid_argument("Sentinel Bio EPS: invalid bench input voltage/range");
         }
-        if (_input_current_limit_amps <= 0.0 || _converter_efficiency <= 0.0 ||
-            _converter_efficiency > 1.0)
-        {
-            throw std::invalid_argument("Sentinel Bio EPS: input current limit must be positive and efficiency must be in (0, 1]");
-        }
         if (connection.empty())
         {
             throw std::invalid_argument("Sentinel Bio EPS: empty NOS connection string");
+        }
+        if (!std::isfinite(_obc_startup_seconds) || _obc_startup_seconds < 0.0)
+        {
+            throw std::invalid_argument("Sentinel Bio EPS: invalid OBC startup duration");
+        }
+        const std::string rockblock_mode = config.get(
+            "simulator.hardware-model.physical.loads.rockblock-mode", "off");
+        if (rockblock_mode == "off")
+        {
+            _rockblock_mode = RockblockMode::OFF;
+        }
+        else if (rockblock_mode == "idle")
+        {
+            _rockblock_mode = RockblockMode::IDLE;
+        }
+        else if (rockblock_mode == "transmit")
+        {
+            _rockblock_mode = RockblockMode::TRANSMIT;
+        }
+        else
+        {
+            throw std::invalid_argument(
+                "Sentinel Bio EPS: rockblock-mode must be off, idle, or transmit");
         }
         std::array<std::string, RAIL_COUNT> buses;
         std::array<int, RAIL_COUNT> addresses;
@@ -110,20 +133,58 @@ namespace Nos3
             const std::string prefix = std::string("simulator.hardware-model.physical.rail-") + RAIL_NAMES[i];
             _rails[i].nominal_voltage = config.get(prefix + ".nominal-voltage", DEFAULT_VOLTAGES[i]);
             _rails[i].current_amps = config.get(prefix + ".current-amps", 0.0);
-            _rails[i].max_current_amps = config.get(prefix + ".max-current-amps", 5.0);
+            _rails[i].obc_startup_current_amps = config.get(
+                prefix + ".obc-startup-current-amps", 0.0);
+            _rails[i].obc_nominal_current_amps = config.get(
+                prefix + ".obc-nominal-current-amps", config.get(prefix + ".obc-current-amps", 0.0));
+            _rails[i].rockblock_idle_current_amps = config.get(
+                prefix + ".rockblock-idle-current-amps", 0.0);
+            _rails[i].rockblock_transmit_current_amps = config.get(
+                prefix + ".rockblock-transmit-current-amps", 0.0);
+            _rails[i].payload_base_current_amps = config.get(
+                prefix + ".payload-base-current-amps", 0.0);
+            _rails[i].dosimeter_current_amps = config.get(
+                prefix + ".dosimeter-current-amps", 0.0);
+            _rails[i].accelerometer_current_amps = config.get(
+                prefix + ".accelerometer-current-amps", 0.0);
+            _rails[i].magnetometer_current_amps = config.get(
+                prefix + ".magnetometer-current-amps", 0.0);
+            _rails[i].zes_current_amps = config.get(prefix + ".zes-current-amps", 0.0);
             _rails[i].shunt_ohms = config.get(prefix + ".shunt-ohms", 0.1);
             _rails[i].dropout_voltage = config.get(prefix + ".dropout-voltage", 0.0);
             _rails[i].configuration = config.get(prefix + ".configuration", INA219_DEFAULT_CONFIGURATION);
             _rails[i].calibration = static_cast<std::uint16_t>(
                 config.get(prefix + ".calibration", INA219_DEFAULT_CALIBRATION) & 0xFFFEU);
             const Rail& rail = _rails[i];
+            const double maximum_payload_current = rail.dosimeter_current_amps +
+                rail.accelerometer_current_amps + rail.magnetometer_current_amps +
+                rail.zes_current_amps;
+            const double maximum_current = rail.current_amps +
+                std::max(rail.obc_startup_current_amps, rail.obc_nominal_current_amps) +
+                std::max(rail.rockblock_idle_current_amps,
+                         rail.rockblock_transmit_current_amps) +
+                rail.payload_base_current_amps + maximum_payload_current;
             if (!std::isfinite(rail.nominal_voltage) || !std::isfinite(rail.current_amps) ||
-                !std::isfinite(rail.max_current_amps) ||
+                !std::isfinite(rail.obc_startup_current_amps) ||
+                !std::isfinite(rail.obc_nominal_current_amps) ||
+                !std::isfinite(rail.rockblock_idle_current_amps) ||
+                !std::isfinite(rail.rockblock_transmit_current_amps) ||
+                !std::isfinite(rail.payload_base_current_amps) ||
+                !std::isfinite(rail.dosimeter_current_amps) ||
+                !std::isfinite(rail.accelerometer_current_amps) ||
+                !std::isfinite(rail.magnetometer_current_amps) ||
+                !std::isfinite(rail.zes_current_amps) ||
                 !std::isfinite(rail.shunt_ohms) || !std::isfinite(rail.dropout_voltage) ||
                 rail.nominal_voltage < 0.0 || rail.nominal_voltage > 26.0 ||
-                rail.current_amps < 0.0 || rail.max_current_amps <= 0.0 ||
+                rail.current_amps < 0.0 || rail.obc_startup_current_amps < 0.0 ||
+                rail.obc_nominal_current_amps < 0.0 ||
+                rail.rockblock_idle_current_amps < 0.0 ||
+                rail.rockblock_transmit_current_amps < 0.0 ||
+                rail.payload_base_current_amps < 0.0 ||
+                rail.dosimeter_current_amps < 0.0 || rail.accelerometer_current_amps < 0.0 ||
+                rail.magnetometer_current_amps < 0.0 || rail.zes_current_amps < 0.0 ||
                 rail.shunt_ohms <= 0.0 || rail.dropout_voltage < 0.0 ||
-                rail.nominal_voltage + rail.dropout_voltage > 35.0)
+                std::abs(maximum_current * rail.shunt_ohms) > 0.320)
             {
                 throw std::invalid_argument("Sentinel Bio EPS: invalid physical settings for rail " +
                                             std::string(RAIL_NAMES[i]));
@@ -164,50 +225,6 @@ namespace Nos3
             addresses[i] = address;
         }
 
-        const std::string loads_path = "simulator.hardware-model.physical.loads";
-        if (config.get_child_optional(loads_path))
-        {
-            BOOST_FOREACH(const boost::property_tree::ptree::value_type& item,
-                          config.get_child(loads_path))
-            {
-                if (item.first != "load")
-                {
-                    continue;
-                }
-
-                LoadPulse load;
-                load.name = item.second.get<std::string>("name", "unnamed-load");
-                const std::string rail_name = item.second.get<std::string>("rail", "");
-                load.rail = RAIL_COUNT;
-                for (std::size_t i = 0; i < RAIL_COUNT; ++i)
-                {
-                    if (rail_name == RAIL_NAMES[i])
-                    {
-                        load.rail = i;
-                        break;
-                    }
-                }
-                load.current_amps = item.second.get<double>("current-amps", 0.0);
-                load.start_seconds = item.second.get<double>("start-seconds", 0.0);
-                load.duration_seconds = item.second.get<double>("duration-seconds", 0.0);
-                load.period_seconds = item.second.get<double>("period-seconds", 0.0);
-
-                if (load.rail >= RAIL_COUNT || !std::isfinite(load.current_amps) ||
-                    !std::isfinite(load.start_seconds) || !std::isfinite(load.duration_seconds) ||
-                    !std::isfinite(load.period_seconds) || load.current_amps < 0.0 ||
-                    load.start_seconds < 0.0 || load.duration_seconds <= 0.0 ||
-                    load.period_seconds < 0.0 ||
-                    (load.period_seconds > 0.0 && load.duration_seconds > load.period_seconds))
-                {
-                    throw std::invalid_argument("Sentinel Bio EPS: invalid timed load profile " + load.name);
-                }
-                _loads.push_back(load);
-                sim_logger->info("Sentinel Bio FlatSat EPS: load %s adds %.3f A to %s",
-                                 load.name.c_str(), load.current_amps,
-                                 RAIL_NAMES[load.rail]);
-            }
-        }
-
         /* Validate every rail before starting callbacks; unique_ptr cleans up
          * earlier slaves if the transport throws while connecting a later one. */
         for (std::size_t i = 0; i < RAIL_COUNT; ++i)
@@ -227,77 +244,82 @@ namespace Nos3
         }
     }
 
-    double Sentinelbio_flatsat_epsHardwareModel::requested_current(
-        std::size_t rail_index, double elapsed_seconds) const
+    double Sentinelbio_flatsat_epsHardwareModel::effective_voltage(const Rail& rail) const
     {
-        double current = _rails[rail_index].current_amps;
-        for (const LoadPulse& load : _loads)
+        if (_input_voltage + 1.0e-9 >= rail.nominal_voltage + rail.dropout_voltage)
         {
-            if (load.rail != rail_index || elapsed_seconds < load.start_seconds)
+            return rail.nominal_voltage;
+        }
+        return std::max(0.0, _input_voltage - rail.dropout_voltage);
+    }
+
+    double Sentinelbio_flatsat_epsHardwareModel::effective_current(const Rail& rail) const
+    {
+        refresh_load_state();
+        const double elapsed = std::chrono::duration<double>(
+            std::chrono::steady_clock::now() - _start_time).count();
+        double load = elapsed < _obc_startup_seconds
+                          ? rail.obc_startup_current_amps
+                          : rail.obc_nominal_current_amps;
+        if (_rockblock_mode == RockblockMode::IDLE)
+        {
+            load += rail.rockblock_idle_current_amps;
+        }
+        else if (_rockblock_mode == RockblockMode::TRANSMIT)
+        {
+            load += rail.rockblock_transmit_current_amps;
+        }
+        if (_payload_on)
+        {
+            load += rail.payload_base_current_amps;
+        }
+        if (_payload_on && _payload_load_modules_enabled)
+        {
+            load += rail.dosimeter_current_amps + rail.accelerometer_current_amps +
+                    rail.magnetometer_current_amps + rail.zes_current_amps;
+        }
+        return rail.current_amps + load;
+    }
+
+    void Sentinelbio_flatsat_epsHardwareModel::refresh_load_state() const
+    {
+        if (_load_state_file.empty())
+        {
+            return;
+        }
+        std::ifstream state(_load_state_file.c_str());
+        if (!state)
+        {
+            return;
+        }
+        std::string line;
+        while (std::getline(state, line))
+        {
+            const std::size_t separator = line.find('=');
+            if (separator == std::string::npos)
             {
                 continue;
             }
-
-            const double load_elapsed = elapsed_seconds - load.start_seconds;
-            bool active = false;
-            if (load.period_seconds == 0.0)
+            const std::string key = line.substr(0, separator);
+            const std::string value = line.substr(separator + 1);
+            if (key == "payload_on")
             {
-                active = load_elapsed < load.duration_seconds;
+                _payload_on = value == "1" || value == "true";
             }
-            else
+            else if (key == "rockblock_mode")
             {
-                active = std::fmod(load_elapsed, load.period_seconds) < load.duration_seconds;
-            }
-            if (active)
-            {
-                current += load.current_amps;
-            }
-        }
-        return current;
-    }
-
-    void Sentinelbio_flatsat_epsHardwareModel::calculate_operating_point(
-        double elapsed_seconds, std::array<double, 3>& voltages,
-        std::array<double, 3>& currents) const
-    {
-        double total_output_power = 0.0;
-        for (std::size_t i = 0; i < RAIL_COUNT; ++i)
-        {
-            const Rail& rail = _rails[i];
-            const double requested = requested_current(i, elapsed_seconds);
-            currents[i] = std::min(requested, rail.max_current_amps);
-
-            if (_input_voltage + 1.0e-9 >= rail.nominal_voltage + rail.dropout_voltage)
-            {
-                voltages[i] = rail.nominal_voltage;
-            }
-            else
-            {
-                voltages[i] = std::max(0.0, _input_voltage - rail.dropout_voltage);
-            }
-
-            /* Approximate converter current limiting: once a rail's demanded
-             * current exceeds its configured limit, its voltage droops in
-             * proportion to the delivered-current fraction. */
-            if (requested > rail.max_current_amps && requested > 0.0)
-            {
-                voltages[i] *= rail.max_current_amps / requested;
-            }
-            total_output_power += voltages[i] * currents[i];
-        }
-
-        /* The three buck converters share the PSU's input power budget. This
-         * first-order model treats the programmed loads as constant-current
-         * sinks and lowers all output voltages proportionally if that budget
-         * is exceeded. */
-        const double available_output_power =
-            _input_voltage * _input_current_limit_amps * _converter_efficiency;
-        if (total_output_power > available_output_power && total_output_power > 0.0)
-        {
-            const double voltage_scale = available_output_power / total_output_power;
-            for (std::size_t i = 0; i < RAIL_COUNT; ++i)
-            {
-                voltages[i] *= voltage_scale;
+                if (value == "idle")
+                {
+                    _rockblock_mode = RockblockMode::IDLE;
+                }
+                else if (value == "transmit")
+                {
+                    _rockblock_mode = RockblockMode::TRANSMIT;
+                }
+                else
+                {
+                    _rockblock_mode = RockblockMode::OFF;
+                }
             }
         }
     }
@@ -339,29 +361,6 @@ namespace Nos3
 
         std::lock_guard<std::mutex> lock(_mutex);
         const Rail& rail = _rails[rail_index];
-        const double elapsed_seconds = std::chrono::duration<double>(
-            std::chrono::steady_clock::now() - _start_time).count();
-        std::array<double, RAIL_COUNT> bus_voltages;
-        std::array<double, RAIL_COUNT> rail_currents;
-        calculate_operating_point(elapsed_seconds, bus_voltages, rail_currents);
-
-        const double bus_voltage = bus_voltages[rail_index];
-        const double current_amps = rail_currents[rail_index];
-        const long raw_shunt_code = std::lround(
-            (current_amps * rail.shunt_ohms) / 0.00001);
-        const long pga = static_cast<long>((rail.configuration >> 11) & 0x0003U);
-        const long shunt_limit = 4000L << pga; // 40, 80, 160, or 320 mV at 10 uV/LSB
-        const long shunt_code = std::max(-shunt_limit,
-                                         std::min(shunt_limit, raw_shunt_code));
-        const long bus_code = std::lround(bus_voltage / 0.004);
-        const long current_code = (rail.calibration == 0)
-                                      ? 0
-                                      : (shunt_code * rail.calibration) / 4096L;
-        const long power_code = (current_code * bus_code) / 5000L;
-        const bool overflow = raw_shunt_code > shunt_limit ||
-                              raw_shunt_code < -shunt_limit ||
-                              current_code < -32768L || current_code > 32767L ||
-                              power_code < 0 || power_code > 65535L;
         std::uint16_t value = 0;
 
         switch (reg)
@@ -371,13 +370,24 @@ namespace Nos3
                 break;
 
             case 0x01:
+            {
+                const long shunt_code = std::lround(
+                    (effective_current(rail) * rail.shunt_ohms) / 0.00001);
                 value = static_cast<std::uint16_t>(clamp_signed(shunt_code));
                 break;
+            }
 
             case 0x02:
             {
+                const long bus_code = std::lround(effective_voltage(rail) / 0.004);
                 const std::uint16_t clamped = static_cast<std::uint16_t>(
                     std::max(0L, std::min(8191L, bus_code)));
+                const long shunt_code = std::lround(
+                    (effective_current(rail) * rail.shunt_ohms) / 0.00001);
+                const long current_code = (shunt_code * rail.calibration) / 4096L;
+                const long power_code = (current_code * bus_code) / 5000L;
+                const bool overflow = current_code < -32768L || current_code > 32767L ||
+                                      power_code > 65535L;
                 /* Steady-state approximation: conversions complete immediately.
                  * No ADC timing or CNVR clearing on Power reads is modeled. */
                 value = static_cast<std::uint16_t>((clamped << 3) | 0x0002 |
@@ -386,12 +396,27 @@ namespace Nos3
             }
 
             case 0x03:
-                value = clamp_unsigned(power_code);
+            {
+                const long shunt_code = std::lround(
+                    (effective_current(rail) * rail.shunt_ohms) / 0.00001);
+                const long current_code = (rail.calibration == 0)
+                                              ? 0
+                                              : (shunt_code * rail.calibration) / 4096L;
+                const long bus_code = std::lround(effective_voltage(rail) / 0.004);
+                value = clamp_unsigned((current_code * bus_code) / 5000L);
                 break;
+            }
 
             case 0x04:
+            {
+                const long shunt_code = std::lround(
+                    (effective_current(rail) * rail.shunt_ohms) / 0.00001);
+                const long current_code = (rail.calibration == 0)
+                                              ? 0
+                                              : (shunt_code * rail.calibration) / 4096L;
                 value = static_cast<std::uint16_t>(clamp_signed(current_code));
                 break;
+            }
 
             case 0x05:
                 value = rail.calibration;

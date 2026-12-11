@@ -1,0 +1,542 @@
+{
+  "CDH": {
+    "mid": 2512,
+    "packet_bytes": 403,
+    "fields": [
+      {
+        "name": "TIMESTAMP",
+        "byte_offset": 16,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "UPTIMESECONDS",
+        "byte_offset": 24,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "HEALTHAGESECONDS",
+        "byte_offset": 32,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "PAYLOADAGESECONDS",
+        "byte_offset": 40,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "COMMANDCOUNT",
+        "byte_offset": 48,
+        "bytes": 4,
+        "type": "UINT"
+      },
+      {
+        "name": "COMMANDERRORCOUNT",
+        "byte_offset": 52,
+        "bytes": 4,
+        "type": "UINT"
+      },
+      {
+        "name": "MODECHANGES",
+        "byte_offset": 56,
+        "bytes": 4,
+        "type": "UINT"
+      },
+      {
+        "name": "MODE",
+        "byte_offset": 60,
+        "bytes": 1,
+        "type": "UINT"
+      },
+      {
+        "name": "HEALTHPRESENT",
+        "byte_offset": 61,
+        "bytes": 1,
+        "type": "UINT"
+      },
+      {
+        "name": "PAYLOADPRESENT",
+        "byte_offset": 62,
+        "bytes": 1,
+        "type": "UINT"
+      },
+      {
+        "name": "EPSPRESENT",
+        "byte_offset": 63,
+        "bytes": 1,
+        "type": "UINT"
+      },
+      {
+        "name": "EPS_TIMESTAMP",
+        "byte_offset": 64,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "EPS_RAILS_0_VOLTAGEV",
+        "byte_offset": 72,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "EPS_RAILS_0_CURRENTA",
+        "byte_offset": 80,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "EPS_RAILS_0_POWERW",
+        "byte_offset": 88,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "EPS_RAILS_0_OK",
+        "byte_offset": 96,
+        "bytes": 1,
+        "type": "UINT"
+      },
+      {
+        "name": "EPS_RAILS_0_ERROR",
+        "byte_offset": 97,
+        "bytes": 80,
+        "type": "STRING"
+      },
+      {
+        "name": "EPS_RAILS_1_VOLTAGEV",
+        "byte_offset": 177,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "EPS_RAILS_1_CURRENTA",
+        "byte_offset": 185,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "EPS_RAILS_1_POWERW",
+        "byte_offset": 193,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "EPS_RAILS_1_OK",
+        "byte_offset": 201,
+        "bytes": 1,
+        "type": "UINT"
+      },
+      {
+        "name": "EPS_RAILS_1_ERROR",
+        "byte_offset": 202,
+        "bytes": 80,
+        "type": "STRING"
+      },
+      {
+        "name": "EPS_RAILS_2_VOLTAGEV",
+        "byte_offset": 282,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "EPS_RAILS_2_CURRENTA",
+        "byte_offset": 290,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "EPS_RAILS_2_POWERW",
+        "byte_offset": 298,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "EPS_RAILS_2_OK",
+        "byte_offset": 306,
+        "bytes": 1,
+        "type": "UINT"
+      },
+      {
+        "name": "EPS_RAILS_2_ERROR",
+        "byte_offset": 307,
+        "bytes": 80,
+        "type": "STRING"
+      },
+      {
+        "name": "EPS_TOTALPOWERW",
+        "byte_offset": 387,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "EPS_SAMPLECOUNT",
+        "byte_offset": 395,
+        "bytes": 4,
+        "type": "UINT"
+      },
+      {
+        "name": "EPS_ERRORCOUNT",
+        "byte_offset": 399,
+        "bytes": 4,
+        "type": "UINT"
+      }
+    ]
+  },
+  "EPS": {
+    "mid": 2513,
+    "packet_bytes": 355,
+    "fields": [
+      {
+        "name": "TIMESTAMP",
+        "byte_offset": 16,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "RAILS_0_VOLTAGEV",
+        "byte_offset": 24,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "RAILS_0_CURRENTA",
+        "byte_offset": 32,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "RAILS_0_POWERW",
+        "byte_offset": 40,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "RAILS_0_OK",
+        "byte_offset": 48,
+        "bytes": 1,
+        "type": "UINT"
+      },
+      {
+        "name": "RAILS_0_ERROR",
+        "byte_offset": 49,
+        "bytes": 80,
+        "type": "STRING"
+      },
+      {
+        "name": "RAILS_1_VOLTAGEV",
+        "byte_offset": 129,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "RAILS_1_CURRENTA",
+        "byte_offset": 137,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "RAILS_1_POWERW",
+        "byte_offset": 145,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "RAILS_1_OK",
+        "byte_offset": 153,
+        "bytes": 1,
+        "type": "UINT"
+      },
+      {
+        "name": "RAILS_1_ERROR",
+        "byte_offset": 154,
+        "bytes": 80,
+        "type": "STRING"
+      },
+      {
+        "name": "RAILS_2_VOLTAGEV",
+        "byte_offset": 234,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "RAILS_2_CURRENTA",
+        "byte_offset": 242,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "RAILS_2_POWERW",
+        "byte_offset": 250,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "RAILS_2_OK",
+        "byte_offset": 258,
+        "bytes": 1,
+        "type": "UINT"
+      },
+      {
+        "name": "RAILS_2_ERROR",
+        "byte_offset": 259,
+        "bytes": 80,
+        "type": "STRING"
+      },
+      {
+        "name": "TOTALPOWERW",
+        "byte_offset": 339,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "SAMPLECOUNT",
+        "byte_offset": 347,
+        "bytes": 4,
+        "type": "UINT"
+      },
+      {
+        "name": "ERRORCOUNT",
+        "byte_offset": 351,
+        "bytes": 4,
+        "type": "UINT"
+      }
+    ]
+  },
+  "HEALTH": {
+    "mid": 2514,
+    "packet_bytes": 189,
+    "fields": [
+      {
+        "name": "TIMESTAMP",
+        "byte_offset": 16,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "UPTIMESECONDS",
+        "byte_offset": 24,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "HOSTNAME",
+        "byte_offset": 32,
+        "bytes": 64,
+        "type": "STRING"
+      },
+      {
+        "name": "LOAD_0",
+        "byte_offset": 96,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "LOAD_1",
+        "byte_offset": 104,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "LOAD_2",
+        "byte_offset": 112,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "MEMORYTOTALKB",
+        "byte_offset": 120,
+        "bytes": 8,
+        "type": "UINT"
+      },
+      {
+        "name": "MEMORYAVAILABLEKB",
+        "byte_offset": 128,
+        "bytes": 8,
+        "type": "UINT"
+      },
+      {
+        "name": "MEMORYUSEDPERCENT",
+        "byte_offset": 136,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "DISKTOTALBYTES",
+        "byte_offset": 144,
+        "bytes": 8,
+        "type": "UINT"
+      },
+      {
+        "name": "DISKFREEBYTES",
+        "byte_offset": 152,
+        "bytes": 8,
+        "type": "UINT"
+      },
+      {
+        "name": "DISKUSEDPERCENT",
+        "byte_offset": 160,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "CPUMAXC",
+        "byte_offset": 168,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "CPUAVERAGEC",
+        "byte_offset": 176,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "CPUZONECOUNT",
+        "byte_offset": 184,
+        "bytes": 4,
+        "type": "UINT"
+      },
+      {
+        "name": "CPUTEMPERATUREVALID",
+        "byte_offset": 188,
+        "bytes": 1,
+        "type": "UINT"
+      }
+    ]
+  },
+  "PAYLOAD": {
+    "mid": 2515,
+    "packet_bytes": 46,
+    "fields": [
+      {
+        "name": "TIMESTAMP",
+        "byte_offset": 16,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "SAMPLEINDEX",
+        "byte_offset": 24,
+        "bytes": 4,
+        "type": "UINT"
+      },
+      {
+        "name": "WAVELENGTHNM",
+        "byte_offset": 28,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "INTENSITYCOUNTS",
+        "byte_offset": 36,
+        "bytes": 8,
+        "type": "FLOAT"
+      },
+      {
+        "name": "POWERON",
+        "byte_offset": 44,
+        "bytes": 1,
+        "type": "UINT"
+      },
+      {
+        "name": "HASDATA",
+        "byte_offset": 45,
+        "bytes": 1,
+        "type": "UINT"
+      }
+    ]
+  },
+  "REPLY": {
+    "mid": 2516,
+    "packet_bytes": 2071,
+    "fields": [
+      {
+        "name": "COMMANDCOUNT",
+        "byte_offset": 16,
+        "bytes": 4,
+        "type": "UINT"
+      },
+      {
+        "name": "CODE",
+        "byte_offset": 20,
+        "bytes": 2,
+        "type": "UINT"
+      },
+      {
+        "name": "SUCCESS",
+        "byte_offset": 22,
+        "bytes": 1,
+        "type": "UINT"
+      },
+      {
+        "name": "TEXT",
+        "byte_offset": 23,
+        "bytes": 2048,
+        "type": "STRING"
+      }
+    ]
+  },
+  "PAYLOAD_REPLY": {
+    "mid": 2517,
+    "packet_bytes": 2071,
+    "fields": [
+      {
+        "name": "COMMANDCOUNT",
+        "byte_offset": 16,
+        "bytes": 4,
+        "type": "UINT"
+      },
+      {
+        "name": "CODE",
+        "byte_offset": 20,
+        "bytes": 2,
+        "type": "UINT"
+      },
+      {
+        "name": "SUCCESS",
+        "byte_offset": 22,
+        "bytes": 1,
+        "type": "UINT"
+      },
+      {
+        "name": "TEXT",
+        "byte_offset": 23,
+        "bytes": 2048,
+        "type": "STRING"
+      }
+    ]
+  },
+  "COMMS_REPLY": {
+    "mid": 2518,
+    "packet_bytes": 2071,
+    "fields": [
+      {
+        "name": "COMMANDCOUNT",
+        "byte_offset": 16,
+        "bytes": 4,
+        "type": "UINT"
+      },
+      {
+        "name": "CODE",
+        "byte_offset": 20,
+        "bytes": 2,
+        "type": "UINT"
+      },
+      {
+        "name": "SUCCESS",
+        "byte_offset": 22,
+        "bytes": 1,
+        "type": "UINT"
+      },
+      {
+        "name": "TEXT",
+        "byte_offset": 23,
+        "bytes": 2048,
+        "type": "STRING"
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{"direction":"obc_to_modem","timestamp_unix":"1795594598.6603677","ascii":"AT\r","hex":"41540d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795594598.6622362","ascii":"AT\r","hex":"41540d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795594598.6646047","ascii":"\r\nOK\r\n","hex":"0d0a4f4b0d0a"}
+{"direction":"obc_to_modem","timestamp_unix":"1795594598.6903422","ascii":"ATE0\r","hex":"415445300d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795594598.6911983","ascii":"ATE0\r","hex":"415445300d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795594598.6931198","ascii":"\r\nOK\r\n","hex":"0d0a4f4b0d0a"}
+{"direction":"obc_to_modem","timestamp_unix":"1795594598.7396257","ascii":"AT&K0\r","hex":"4154264b300d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795594598.7498677","ascii":"\r\nOK\r\n","hex":"0d0a4f4b0d0a"}
+{"direction":"obc_to_modem","timestamp_unix":"1795594598.8234646","ascii":"AT+SBDWT\r","hex":"41542b53424457540d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795594598.8357239","ascii":"\r\nREADY\r\n","hex":"0d0a52454144590d0a"}
+{"direction":"obc_to_modem","timestamp_unix":"1795594598.889652","ascii":"M=NOMINAL;MEM=20;LOAD=0.0034179688;PL=OFF;V3=3.3;V5=5;V12=12;W=9.975;T=1795594598\r","hex":"4d3d4e4f4d494e414c3b4d454d3d32303b4c4f41443d302e303033343137393638383b504c3d4f46463b56333d332e333b56353d353b5631323d31323b573d392e3937353b543d313739353539343539380d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795594598.8940959","ascii":"\r\n0\r\nOK\r\n","hex":"0d0a300d0a4f4b0d0a"}
+{"direction":"obc_to_modem","timestamp_unix":"1795594598.931699","ascii":"AT+SBDIX\r","hex":"41542b53424449580d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795594603.9401093","ascii":"\r\n+SBDIX: 0, 0, 0, 0, 0, 0\r\n\r\nOK\r\n","hex":"0d0a2b53424449583a20302c20302c20302c20302c20302c20300d0a0d0a4f4b0d0a"}
+{"direction":"obc_to_modem","timestamp_unix":"1795672384.2085249","ascii":"AT\r","hex":"41540d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795672384.210825","ascii":"AT\r","hex":"41540d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795672384.2133477","ascii":"\r\nOK\r\n","hex":"0d0a4f4b0d0a"}
+{"direction":"obc_to_modem","timestamp_unix":"1795672384.2374029","ascii":"ATE0\r","hex":"415445300d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795672384.2385209","ascii":"ATE0\r","hex":"415445300d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795672384.2601485","ascii":"\r\nOK\r\n","hex":"0d0a4f4b0d0a"}
+{"direction":"obc_to_modem","timestamp_unix":"1795672384.3532443","ascii":"AT&K0\r","hex":"4154264b300d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795672384.3624504","ascii":"\r\nOK\r\n","hex":"0d0a4f4b0d0a"}
+{"direction":"obc_to_modem","timestamp_unix":"1795672384.3965096","ascii":"AT+SBDWT\r","hex":"41542b53424457540d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795672384.3976183","ascii":"\r\nREADY\r\n","hex":"0d0a52454144590d0a"}
+{"direction":"obc_to_modem","timestamp_unix":"1795672384.4474015","ascii":"M=SAFE;MEM=20;LOAD=0.0034179688;PL=ON;V3=3.3;V5=5;V12=12;W=9.725;T=1795672384\r","hex":"4d3d534146453b4d454d3d32303b4c4f41443d302e303033343137393638383b504c3d4f4e3b56333d332e333b56353d353b5631323d31323b573d392e3732353b543d313739353637323338340d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795672384.4569495","ascii":"\r\n0\r\nOK\r\n","hex":"0d0a300d0a4f4b0d0a"}
+{"direction":"obc_to_modem","timestamp_unix":"1795672384.5393221","ascii":"AT+SBDIX\r","hex":"41542b53424449580d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795672389.5551779","ascii":"\r\n+SBDIX: 0, 0, 0, 0, 0, 0\r\n\r\nOK\r\n","hex":"0d0a2b53424449583a20302c20302c20302c20302c20302c20300d0a0d0a4f4b0d0a"}
+{"direction":"obc_to_modem","timestamp_unix":"1795672405.8290093","ascii":"AT\r","hex":"41540d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795672405.8305638","ascii":"\r\nOK\r\n","hex":"0d0a4f4b0d0a"}
+{"direction":"obc_to_modem","timestamp_unix":"1795672405.8548632","ascii":"ATE0\r","hex":"415445300d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795672405.8557737","ascii":"\r\nOK\r\n","hex":"0d0a4f4b0d0a"}
+{"direction":"obc_to_modem","timestamp_unix":"1795672405.8845186","ascii":"AT&K0\r","hex":"4154264b300d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795672405.8895283","ascii":"\r\nOK\r\n","hex":"0d0a4f4b0d0a"}
+{"direction":"obc_to_modem","timestamp_unix":"1795672405.9143705","ascii":"AT+SBDWT\r","hex":"41542b53424457540d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795672405.9153018","ascii":"\r\nREADY\r\n","hex":"0d0a52454144590d0a"}
+{"direction":"obc_to_modem","timestamp_unix":"1795672405.9482589","ascii":"M=NOMINAL;MEM=20;LOAD=0.0034179688;PL=OFF;V3=3.3;V5=5;V12=12;W=9.225;T=1795672405\r","hex":"4d3d4e4f4d494e414c3b4d454d3d32303b4c4f41443d302e303033343137393638383b504c3d4f46463b56333d332e333b56353d353b5631323d31323b573d392e3232353b543d313739353637323430350d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795672405.9494326","ascii":"\r\n0\r\nOK\r\n","hex":"0d0a300d0a4f4b0d0a"}
+{"direction":"obc_to_modem","timestamp_unix":"1795672405.9735398","ascii":"AT+SBDIX\r","hex":"41542b53424449580d"}
+{"direction":"modem_to_obc","timestamp_unix":"1795672410.9834404","ascii":"\r\n+SBDIX: 0, 1, 0, 0, 0, 0\r\n\r\nOK\r\n","hex":"0d0a2b53424449583a20302c20312c20302c20302c20302c20300d0a0d0a4f4b0d0a"}

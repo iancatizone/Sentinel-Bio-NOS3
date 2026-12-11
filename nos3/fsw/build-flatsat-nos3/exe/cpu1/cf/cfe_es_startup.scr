@@ -1,0 +1,8 @@
+CFE_LIB, hwlib, hwlib_Init, HW_LIB, 0, 0, 0x0, 0;
+CFE_APP, fs_cdh, FS_CDH_AppMain, FS_CDH, 60, 65536, 0x0, 0;
+CFE_APP, fs_eps, FS_EPS_AppMain, FS_EPS, 61, 65536, 0x0, 0;
+CFE_APP, fs_health, FS_HEALTH_AppMain, FS_HEALTH, 62, 65536, 0x0, 0;
+CFE_APP, fs_payload, FS_PAYLOAD_AppMain, FS_PAYLOAD, 63, 65536, 0x0, 0;
+CFE_APP, fs_comms, FS_COMMS_AppMain, FS_COMMS, 64, 65536, 0x0, 0;
+CFE_APP, fs_adcs, FS_ADCS_AppMain, FS_ADCS, 65, 65536, 0x0, 0;
+!

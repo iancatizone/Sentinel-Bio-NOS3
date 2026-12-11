@@ -1,0 +1,16 @@
+<simulator>
+  <name>sentinelbio_rockblock_sim</name>
+  <active>true</active>
+  <library>libsentinelbio_rockblock_sim.so</library>
+  <hardware-model>
+    <type>SENTINELBIO_ROCKBLOCK9603</type>
+    <!-- Virtual UART2 maps to HWLIB handle 2, physical /dev/ttymxc2. -->
+    <uart-bus>usart_2</uart-bus>
+    <node-port>2</node-port>
+    <session-seconds>5.0</session-seconds>
+    <network-available>true</network-available>
+    <antenna-connected>true</antenna-connected>
+    <supply-voltage>5.0</supply-voltage>
+    <capture-file>rockblock-mo.jsonl</capture-file>
+  </hardware-model>
+</simulator>

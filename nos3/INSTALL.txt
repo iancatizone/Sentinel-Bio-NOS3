@@ -1,0 +1,12 @@
+Sentinel Bio EPS load-model update
+
+Copy the contents of this archive into the root of your local nos3 folder:
+  /home/jstar/Desktop/github-nos3
+
+The files preserve their repository paths. Then run:
+  make flatsat-stop
+  make flatsat-sim
+  make flatsat-start
+
+The default update adds a provisional 0.20 A OBC load to the 5 V rail.
+RockBLOCK load fields are present but disabled by default.

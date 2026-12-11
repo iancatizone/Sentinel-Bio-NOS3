@@ -34,22 +34,37 @@ include(MissionSettings.cmake)
 # NOS3 Sim Core
 add_subdirectory(sim_common)
 add_subdirectory(nos_time_driver)
-add_subdirectory(sim_terminal)
-add_subdirectory(truth_42_sim)
+option(FS_FLATSAT_ONLY "Build only the Sentinel Bio FlatSat simulator set" OFF)
+if(NOT FS_FLATSAT_ONLY)
+  add_subdirectory(sim_terminal)
+  add_subdirectory(truth_42_sim)
 
-# Add Component Sims
-FILE(GLOB _ALL_FILES ${CMAKE_CURRENT_SOURCE_DIR}/../components/*)
-FOREACH(_FILE ${_ALL_FILES})
-  IF(EXISTS ${_FILE}/sim/CMakeLists.txt)
-    get_filename_component(SIM_NAME ${_FILE} NAME)
-    add_subdirectory(${_FILE}/sim ./${SIM_NAME})
-  ENDIF()
-ENDFOREACH()
+  # Add Component Sims
+  FILE(GLOB _ALL_FILES ${CMAKE_CURRENT_SOURCE_DIR}/../components/*)
+  FOREACH(_FILE ${_ALL_FILES})
+    IF(EXISTS ${_FILE}/sim/CMakeLists.txt)
+      get_filename_component(SIM_NAME ${_FILE} NAME)
+      add_subdirectory(${_FILE}/sim ./${SIM_NAME})
+    ENDIF()
+  ENDFOREACH()
+
+else()
+  add_subdirectory(../components/sentinelbio_flatsat_eps/sim sentinelbio_flatsat_eps)
+  add_subdirectory(../components/sentinelbio_rockblock/sim sentinelbio_rockblock)
+endif()
 
 # Install configuration files to bin
+if(FS_FLATSAT_ONLY)
+set(sim_cfg
+    ../cfg/flatsat/generated/nos3/sims/nos_engine_server_config.json
+    ../cfg/flatsat/generated/nos3/sims/nos3-simulator.xml
+    ../cfg/flatsat/generated/nos3/sims/sim_log_config.xml
+)
+else()
 set(sim_cfg
     ../cfg/build/sims/nos_engine_server_config.json
     ../cfg/build/sims/nos3-simulator.xml
     ../cfg/build/sims/sim_log_config.xml
 )
+endif()
 install(FILES ${sim_cfg} DESTINATION bin COMPONENT config)

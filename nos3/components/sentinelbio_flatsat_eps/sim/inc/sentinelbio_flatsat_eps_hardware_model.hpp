@@ -2,14 +2,13 @@
 #define NOS3_SENTINELBIO_FLATSAT_EPS_HARDWARE_MODEL_HPP
 
 #include <array>
-#include <atomic>
 #include <chrono>
+#include <atomic>
 #include <memory>
 #include <cstddef>
 #include <cstdint>
 #include <mutex>
 #include <string>
-#include <vector>
 
 #include <boost/property_tree/ptree.hpp>
 #include <I2C/Client/I2CSlave.hpp>
@@ -51,27 +50,24 @@ namespace Nos3
         {
             double nominal_voltage;
             double current_amps;
-            double max_current_amps;
+            double obc_startup_current_amps;
+            double obc_nominal_current_amps;
+            double rockblock_idle_current_amps;
+            double rockblock_transmit_current_amps;
+            double payload_base_current_amps;
+            double dosimeter_current_amps;
+            double accelerometer_current_amps;
+            double magnetometer_current_amps;
+            double zes_current_amps;
             double shunt_ohms;
             double dropout_voltage;
             std::uint16_t configuration;
             std::uint16_t calibration;
         };
 
-        struct LoadPulse
-        {
-            std::string name;
-            std::size_t rail;
-            double current_amps;
-            double start_seconds;
-            double duration_seconds;
-            double period_seconds;
-        };
-
-        double requested_current(std::size_t rail, double elapsed_seconds) const;
-        void calculate_operating_point(double elapsed_seconds,
-                                       std::array<double, 3>& voltages,
-                                       std::array<double, 3>& currents) const;
+        double effective_voltage(const Rail& rail) const;
+        double effective_current(const Rail& rail) const;
+        void refresh_load_state() const;
         static std::uint16_t clamp_unsigned(long value);
         static std::int16_t clamp_signed(long value);
 
@@ -80,9 +76,12 @@ namespace Nos3
         double _input_voltage;
         double _input_min_voltage;
         double _input_max_voltage;
-        double _input_current_limit_amps;
-        double _converter_efficiency;
-        std::vector<LoadPulse> _loads;
+        double _obc_startup_seconds;
+        bool _payload_load_modules_enabled;
+        std::string _load_state_file;
+        mutable bool _payload_on;
+        enum class RockblockMode { OFF, IDLE, TRANSMIT };
+        mutable RockblockMode _rockblock_mode;
         std::chrono::steady_clock::time_point _start_time;
         mutable std::mutex _mutex;
     };

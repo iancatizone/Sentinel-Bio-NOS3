@@ -1,0 +1,4 @@
+TITLE 'Sentinel Bio FlatSat'
+INTERFACE FLATSAT udp_interface.rb 127.0.0.1 5010 5011 nil nil 4096 nil nil
+  RECONNECT_DELAY 1
+  TARGET FS_FLATSAT

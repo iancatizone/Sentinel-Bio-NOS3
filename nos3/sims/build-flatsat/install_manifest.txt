@@ -1,0 +1,10 @@
+/home/jstar/Desktop/github-nos3/sims/build-flatsat/bin/nos_engine_server_config.json
+/home/jstar/Desktop/github-nos3/sims/build-flatsat/bin/nos3-simulator.xml
+/home/jstar/Desktop/github-nos3/sims/build-flatsat/bin/sim_log_config.xml
+/home/jstar/Desktop/github-nos3/sims/build-flatsat/lib/libsim_common.so
+/home/jstar/Desktop/github-nos3/sims/build-flatsat/bin/nos3-all-simulators
+/home/jstar/Desktop/github-nos3/sims/build-flatsat/bin/nos3-single-simulator
+/home/jstar/Desktop/github-nos3/sims/build-flatsat/bin/nos3-sim-cmdbus-bridge
+/home/jstar/Desktop/github-nos3/sims/build-flatsat/lib/libnos_time_driver.so
+/home/jstar/Desktop/github-nos3/sims/build-flatsat/lib/libsentinelbio_flatsat_eps_sim.so
+/home/jstar/Desktop/github-nos3/sims/build-flatsat/lib/libsentinelbio_rockblock_sim.so

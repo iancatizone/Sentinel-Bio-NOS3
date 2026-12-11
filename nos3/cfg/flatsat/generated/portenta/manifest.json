@@ -1,0 +1,12 @@
+{
+  "target": "portenta",
+  "apps": [
+    "fs_cdh",
+    "fs_eps",
+    "fs_health",
+    "fs_payload"
+  ],
+  "libraries": [],
+  "simulators": [],
+  "system": "aarch64-portenta"
+}

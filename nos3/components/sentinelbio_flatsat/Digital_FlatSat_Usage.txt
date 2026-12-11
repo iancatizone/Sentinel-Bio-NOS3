@@ -1,0 +1,101 @@
+While FlatSat running:
+
+Use the ground tool to run commands or view telemetry, found at:
+components/sentinelbio_flatsat/tools/ground.py
+
+To run the tool, use:
+python3 components/sentinelbio_flatsat/tools/ground.py ...
+
+To view raw cFS telemetry:
+python3 components/sentinelbio_flatsat/tools/ground.py tlm --bind 0.0.0.0
+This decodes CDH status, EPS telem, health telem, payload telem, command replies, and payload status requests
+
+You can also view EPS's specific TCP stream at socket 9002:
+nc 127.0.0.1 9002
+
+To use commands, use:
+python3 components/sentinelbio_flatsat/tools/ground.py cmd COMMAND_HERE
+List of commands include: NOOP, HELP, STATUS, EPS, BEACON, MODE_SAFE, MODE_NOMINAL, PAYLOAD_ON, PAYLOAD_OFF, SEND_BEACON
+
+The telemetry monitor is very dense and difficult to read, intentionally. Normally, use the STATUS or EPS commands to view telemetry neatly.
+
+You can also set certain health parameters such as memory usage, load, or CPU temperature using:
+python3 components/sentinelbio_flatsat/tools/ground.py health --memory X
+Replace memory with either load or temperature, and X with the value you want to assign. This is a hardcoded approach, but it can trigger safe mode. Restore noiminal health using:
+python3 components/sentinelbio_flatsat/tools/ground.py reset health
+
+EPS inputs are in cfg/flatsat/eps-simulator.xml
+You can change input supply voltage, rail voltage, rail current, shunt resistance, dropout voltage, INA219 config, and calibration startup state.
+After changes, update using make flatsat-sim.
+
+To use the legacy gateway, run:
+python3 components/sentinelbio_flatsat/tools/legacy_gateway.py --bind 0.0.0.0
+Then, in another terminal, run the dashboard:
+python3 components/sentinelbio_flatsat/reference/groundstation.py
+Then, in the browser, go to http://127.0.0.1:8080
+
+ADCS dashboard walkthrough
+
+Keep FlatSat and the dashboard running. The ADCS panel should say Live ADCS telemetry. Open another terminal in your NOS3 folder and run this line once.
+
+adcs=components/sentinelbio_flatsat/adcs/adcsctl.py
+
+Run the commands one at a time. Give the dashboard a second or two to update.
+
+1. Change the location
+
+python3 "$adcs" mode safe
+python3 "$adcs" sunlight on
+python3 "$adcs" pose 20 -10 5 --rate 0 0 0
+python3 "$adcs" position 34.20 -118.20 250 --utc 2026-06-01T20:00:00Z
+
+Look at GNSS position. It shows latitude, longitude, and height in meters. Now move to a different spot.
+
+python3 "$adcs" position -33.90 151.20 75
+
+Watch the GNSS position, Magnetic field, and Sun vector change.
+
+2. Make it spin in DETUMBLE
+
+If Mission Mode at the top of the dashboard says SAFE, clear what caused it and run this command to return to NOMINAL.
+
+python3 components/sentinelbio_flatsat/tools/ground.py cmd MODE_NOMINAL
+
+python3 "$adcs" mode detumble
+python3 "$adcs" pose 20 -10 5 --rate 0.20 0.13 -0.04
+
+ADCS Mode should say DETUMBLE. The Gyro numbers should be close to 0.20, 0.13, and -0.04 rad/s. Watch Signed PWM and Torquer current change as the simulated body spins. Give the controller time to read two magnetic field samples.
+
+Optional sensor test. While it is spinning, run the first line to leave only the magnetometer working. Gyro, Sun vector, and GNSS position should show Unavailable. DETUMBLE can still drive the torquers. Run the second line to turn all four sensors back on.
+
+printf '%s\n' '{"valid_mask":1}' | python3 "$adcs" scenario /dev/stdin
+printf '%s\n' '{"valid_mask":15}' | python3 "$adcs" scenario /dev/stdin
+
+3. Try SUN mode and turn off sunlight
+
+python3 "$adcs" position 34.20 -118.20 250
+python3 "$adcs" pose 55 -21 11 --rate 0 0 0
+python3 "$adcs" mode sun
+
+Watch Estimator status say Valid and the four attitude numbers (the quaternion) appear. PWM and current show what the controller is asking the torquers to do. On this bench the pose follows the rates you set.
+
+With the default +X Sun-pointing axis, a Sun vector near [1, 0, 0] means that axis points at the Sun.
+
+python3 "$adcs" sunlight off
+
+The Sun vector goes Unavailable. PWM and current drop to zero. The estimate can still say Valid for a short time.
+
+4. Turn sunlight back on and try NADIR
+
+python3 "$adcs" sunlight on
+python3 "$adcs" mode nadir
+
+NADIR aims toward the center of Earth. Compare Signed PWM and Torquer current with what you saw in SUN. To try eclipse in NADIR, wait for a Valid estimate, then turn sunlight off. The estimate can keep working for about 20 seconds. After that it goes Invalid and the PWM drops to zero. Turn sunlight on again when you are done.
+
+5. Finish in SAFE
+
+python3 "$adcs" mode safe
+
+The torquer current goes to zero, and the sensor numbers keep updating.
+
+Open Packet diagnostics anytime to see the sequence number go up about once a second. With good readings, the magnetometer quiet time should be at least 15 ms.

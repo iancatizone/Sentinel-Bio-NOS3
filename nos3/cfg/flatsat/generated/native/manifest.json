@@ -1,0 +1,12 @@
+{
+  "target": "native",
+  "apps": [
+    "fs_cdh",
+    "fs_eps",
+    "fs_health",
+    "fs_payload"
+  ],
+  "libraries": [],
+  "simulators": [],
+  "system": "amd64-posix"
+}

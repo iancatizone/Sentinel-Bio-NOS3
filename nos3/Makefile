@@ -283,3 +283,6 @@ test-fsw: ## Test Flight Software
 uninstall: ## Remove all build artifacts
 	$(MAKE) clean
 	./scripts/cfg/uninstall.sh
+
+# Sentinel Bio FlatSat targets
+include components/sentinelbio_flatsat/flatsat.mk

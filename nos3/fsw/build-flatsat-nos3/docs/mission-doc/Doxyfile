@@ -1,0 +1,45 @@
+#---------------------------------------------------------------------------
+# Sample doxygen setup for generating mission documentation
+#---------------------------------------------------------------------------
+
+# Allow overrides
+@INCLUDE_PATH          = /home/jstar/Desktop/github-nos3/fsw
+
+# Common configuration and default settings
+@INCLUDE               = /home/jstar/Desktop/github-nos3/fsw/build-flatsat-nos3/docs/cfe-common.doxyfile
+
+# Example mission doc design setup
+PROJECT_NAME           = "SentinelBioFlatSat"
+PROJECT_BRIEF          = "Core Flight System project built using \"../cfg/flatsat/generated/nos3/nos3\" configuration"
+OUTPUT_DIRECTORY       = /home/jstar/Desktop/github-nos3/fsw/build-flatsat-nos3/docs/mission-doc
+WARN_LOGFILE           = mission-doc-warnings.log
+
+# Include mission defs directory
+INPUT                 += /home/jstar/Desktop/github-nos3/cfg/flatsat/generated/nos3/nos3_defs
+STRIP_FROM_PATH       += /home/jstar/Desktop/github-nos3/cfg/flatsat/generated/nos3/nos3_defs
+
+# The user content doxyfile contains paths to the mission-specific applications
+INPUT += /home/jstar/Desktop/github-nos3/fsw/cfe/modules/core_api
+INPUT += /home/jstar/Desktop/github-nos3/fsw/cfe/modules/core_private
+INPUT += /home/jstar/Desktop/github-nos3/fsw/apps/hwlib
+INPUT += /home/jstar/Desktop/github-nos3/components/sentinelbio_flatsat/fsw/cfs
+INPUT += /home/jstar/Desktop/github-nos3/fsw/cfe/modules/es
+INPUT += /home/jstar/Desktop/github-nos3/fsw/cfe/modules/evs
+INPUT += /home/jstar/Desktop/github-nos3/fsw/cfe/modules/fs
+INPUT += /home/jstar/Desktop/github-nos3/fsw/cfe/modules/sb
+INPUT += /home/jstar/Desktop/github-nos3/fsw/cfe/modules/tbl
+INPUT += /home/jstar/Desktop/github-nos3/fsw/cfe/modules/time
+@INCLUDE = /home/jstar/Desktop/github-nos3/fsw/build-flatsat-nos3/docs/osal-detaildesign.doxyfile
+INPUT += /home/jstar/Desktop/github-nos3/fsw/psp
+INPUT += /home/jstar/Desktop/github-nos3/fsw/cfe/modules/msg
+INPUT += /home/jstar/Desktop/github-nos3/fsw/cfe/modules/sbr
+INPUT += /home/jstar/Desktop/github-nos3/fsw/cfe/modules/resourceid
+INPUT += /home/jstar/Desktop/github-nos3/fsw/cfe/modules/config
+
+@INCLUDE = /home/jstar/Desktop/github-nos3/fsw/build-flatsat-nos3/docs/tgtsystem-content-amd64_nos3_default_cpu1.doxyfile
+
+
+# Exclude coverage tests, stubs and associated framework from the documentation
+EXCLUDE_PATTERNS       += "*/ut-stubs/*"
+EXCLUDE_PATTERNS       += "*/ut-coverage/*"
+EXCLUDE_PATTERNS       += "*/unit-test*/*"

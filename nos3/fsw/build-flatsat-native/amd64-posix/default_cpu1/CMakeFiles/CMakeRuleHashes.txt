@@ -1,0 +1,4 @@
+# Hashes of file build rules.
+4ff5cf5272bcb814d8b5b4ba4d07f485 cpu1/cfe_build_env_table.c
+72633cb58cc52e02d6217bb43a3a6890 cpu1/cfe_module_version_table.c
+37a79eb66890fab7f7516e0c9c84440a osal/ut-stubs/CMakeFiles/generate_osapi_stubs

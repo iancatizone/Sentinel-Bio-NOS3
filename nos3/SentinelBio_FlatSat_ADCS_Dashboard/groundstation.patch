@@ -1,0 +1,229 @@
+--- a/components/sentinelbio_flatsat/reference/groundstation.py
++++ b/components/sentinelbio_flatsat/reference/groundstation.py
+@@ -39,6 +39,8 @@
+         self.last_health = None
+         self.last_payload = None
+         self.last_eps = None
++        self.last_adcs = None
++        self.last_adcs_received = None
+         self.mode = "UNKNOWN"
+         self.event_log = deque(maxlen=50)
+         self.connected_to_cdh = False
+@@ -54,6 +56,9 @@
+                 self.last_payload = data
+             elif source == "eps":
+                 self.last_eps = data
++            elif source == "adcs" and isinstance(data, dict) and data.get("schema") == "sentinelbio.adcs.v1":
++                self.last_adcs = data
++                self.last_adcs_received = time.monotonic()
+ 
+     def add_event(self, text):
+         with self.lock:
+@@ -70,6 +75,9 @@
+                 "last_health": self.last_health,
+                 "last_payload": self.last_payload,
+                 "last_eps": self.last_eps,
++                "last_adcs": self.last_adcs,
++                "adcs_age_s": (None if self.last_adcs_received is None
++                               else time.monotonic() - self.last_adcs_received),
+                 "rail_thresholds": RAIL_MIN_VOLTAGE,
+                 "events": list(self.event_log),
+                 "now": time.time(),
+@@ -307,6 +315,39 @@
+   }
+   .rail-warn { color: var(--warn); }
+   .rail-bad { color: var(--bad); }
++
++  .adcs-card { grid-column: 1 / -1; min-width: 0; }
++  .adcs-summary {
++    display: flex;
++    flex-wrap: wrap;
++    align-items: center;
++    justify-content: space-between;
++    gap: 10px;
++    margin-bottom: 14px;
++  }
++  .adcs-mode { font-size: 24px; color: var(--accent); }
++  .adcs-status { font-size: 12px; }
++  .adcs-status[data-state="live"] { color: var(--good); }
++  .adcs-status[data-state="stale"] { color: var(--warn); }
++  .adcs-status[data-state="offline"] { color: var(--bad); }
++  .adcs-columns {
++    display: grid;
++    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
++    gap: 16px;
++  }
++  .adcs-group { min-width: 0; padding-top: 12px; border-top: 1px solid var(--border); }
++  .adcs-group h3 { font-size: 13px; margin: 0 0 12px; }
++  .adcs-fields { margin: 0; }
++  .adcs-fields > div { margin-bottom: 10px; }
++  .adcs-fields dt { color: #9aa6bd; font-size: 12px; margin-bottom: 3px; }
++  .adcs-fields dd { font-size: 13px; margin: 0; overflow-wrap: anywhere; }
++  .adcs-diagnostics { padding-top: 10px; border-top: 1px solid var(--border); }
++  .adcs-diagnostics summary { cursor: pointer; font-size: 13px; }
++  .adcs-diagnostics .adcs-columns { margin-top: 12px; gap: 0 16px; }
++  @media (max-width: 600px) {
++    .grid { grid-template-columns: minmax(0, 1fr); }
++    .eps-card { overflow-x: auto; }
++  }
+ </style>
+ </head>
+ <body>
+@@ -359,6 +400,59 @@
+       <div class="row"><span class="label">Last intensity</span><span class="value" id="p_int">---</span></div>
+     </div>
+ 
++    <section class="panel adcs-card" aria-labelledby="adcs-title">
++      <h2 id="adcs-title">ADCS — Attitude Determination and Control</h2>
++      <div class="adcs-summary">
++        <div>
++          <div class="mode-label">ADCS MODE</div>
++          <strong id="adcs_mode" class="adcs-mode">---</strong>
++        </div>
++        <span id="adcs_status" class="adcs-status" role="status">Waiting for ADCS telemetry</span>
++      </div>
++      <div class="adcs-columns">
++        <div class="adcs-group">
++          <h3>Sensors</h3>
++          <dl class="adcs-fields">
++            <div><dt>Magnetic field X, Y, Z (µT)</dt><dd id="adcs_mag">---</dd></div>
++            <div><dt>Gyro X, Y, Z (rad/s)</dt><dd id="adcs_gyro">---</dd></div>
++            <div><dt>Sun vector X, Y, Z</dt><dd id="adcs_sun">---</dd></div>
++            <div><dt>GNSS lat, lon, height (WGS84)</dt><dd id="adcs_position">---</dd></div>
++          </dl>
++        </div>
++        <div class="adcs-group">
++          <h3>Attitude estimate</h3>
++          <dl class="adcs-fields">
++            <div><dt>Estimator status</dt><dd id="adcs_estimate">---</dd></div>
++            <div><dt>Body → ECEF quaternion (w, x, y, z)</dt><dd id="adcs_quaternion">---</dd></div>
++            <div><dt>Estimated body rate X, Y, Z (rad/s)</dt><dd id="adcs_rate">---</dd></div>
++            <div><dt>Gyro bias X, Y, Z (rad/s)</dt><dd id="adcs_bias">---</dd></div>
++          </dl>
++        </div>
++        <div class="adcs-group">
++          <h3>Magnetorquers</h3>
++          <dl class="adcs-fields">
++            <div><dt>Actuation</dt><dd id="adcs_actuation">---</dd></div>
++            <div><dt>Commanded dipole X, Y, Z (A·m²)</dt><dd id="adcs_dipole">---</dd></div>
++            <div><dt>Signed PWM X, Y, Z (%)</dt><dd id="adcs_pwm">---</dd></div>
++            <div><dt>Torquer current X, Y, Z (mA)</dt><dd id="adcs_current">---</dd></div>
++          </dl>
++        </div>
++      </div>
++      <details class="adcs-diagnostics">
++        <summary>Packet diagnostics</summary>
++        <dl class="adcs-fields adcs-columns">
++          <div><dt>Sequence</dt><dd id="adcs_seq">---</dd></div>
++          <div><dt>Sensor packet</dt><dd id="adcs_sensor_packet">---</dd></div>
++          <div><dt>Sample time (UTC)</dt><dd id="adcs_sample_time">---</dd></div>
++          <div><dt>Cycle interval (s)</dt><dd id="adcs_interval">---</dd></div>
++          <div><dt>Missed ticks</dt><dd id="adcs_missed">---</dd></div>
++          <div><dt>Blanking acknowledged</dt><dd id="adcs_blank">---</dd></div>
++          <div><dt>Flight off-to-read (ms)</dt><dd id="adcs_flight_quiet">---</dd></div>
++          <div><dt>Simulator quiet interval (ms)</dt><dd id="adcs_sim_quiet">---</dd></div>
++        </dl>
++      </details>
++    </section>
++
+    <div class="panel" style="grid-column: 1 / -1;">
+       <h2>Command Interface</h2>
+       <div style="color: var(--muted); font-size: 13px; line-height: 1.6;">
+@@ -377,16 +471,87 @@
+ async function poll() {
+   try {
+     const r = await fetch('/api/state', { cache: 'no-store' });
++    if (!r.ok) throw new Error('State request failed');
+     const s = await r.json();
+     render(s);
+   } catch (e) {
+-    document.getElementById('conn').textContent = 'API error';
++    const conn = document.getElementById('conn');
++    conn.textContent = 'API error';
++    conn.classList.remove('ok');
++    renderAdcs(null);
+   }
+ }
+ 
+ function fmtNum(v, decimals) {
+   if (v === null || v === undefined) return '---';
+   return Number(v).toFixed(decimals);
++}
++
++function adcsNumber(value, decimals) {
++  return Number.isFinite(value) ? value.toFixed(decimals) : '---';
++}
++
++function adcsVector(values, length, decimals, scale = 1) {
++  if (!Array.isArray(values) || values.length !== length || !values.every(Number.isFinite)) return '---';
++  return values.map(value => (value * scale).toFixed(decimals)).join(', ');
++}
++
++function renderAdcs(state) {
++  let status = 'waiting';
++  if (state === null) {
++    status = 'offline';
++  } else if (state.last_adcs) {
++    // Match the C&DH ADCS command freshness window using ground receipt time.
++    status = Number.isFinite(state.adcs_age_s) && state.adcs_age_s <= 2.5 ? 'live' : 'stale';
++  }
++  const statusText = {
++    waiting: 'Waiting for ADCS telemetry',
++    live: 'Live ADCS telemetry',
++    stale: 'ADCS telemetry stale',
++    offline: 'Dashboard data unavailable',
++  }[status];
++  const statusNode = document.getElementById('adcs_status');
++  statusNode.dataset.state = status;
++  if (statusNode.textContent !== statusText) statusNode.textContent = statusText;
++
++  const live = status === 'live';
++  const adcs = live ? state.last_adcs : {};
++  const sensorPacket = adcs.sensor_packet_ok === true;
++  // Bits 0–3 indicate magnetometer, gyro, Sun sensor, and GNSS validity.
++  const flags = sensorPacket && Number.isInteger(adcs.sensor_flags) ? adcs.sensor_flags : 0;
++  const estimate = adcs.estimate_valid === true;
++  const current = adcs.torquer_current_valid === true;
++  const unavailable = live ? 'Unavailable' : '---';
++  const positionValid = (flags & 8) && [adcs.lat_deg, adcs.lon_deg, adcs.height_m].every(Number.isFinite);
++  const sampleTime = new Date(Number.isFinite(adcs.sample_unix) ? adcs.sample_unix * 1000 : NaN);
++  const values = {
++    mode: adcs.mode || '---',
++    mag: (flags & 1) ? adcsVector(adcs.magnetic_T, 3, 2, 1e6) : unavailable,
++    gyro: (flags & 2) ? adcsVector(adcs.gyro_rad_s, 3, 5) : unavailable,
++    sun: (flags & 4) ? adcsVector(adcs.sun_body, 3, 3) : unavailable,
++    position: positionValid
++      ? `${adcs.lat_deg.toFixed(5)}°, ${adcs.lon_deg.toFixed(5)}°, ${adcs.height_m.toFixed(1)} m`
++      : unavailable,
++    estimate: live ? (estimate ? 'Valid' : 'Invalid') : '---',
++    quaternion: estimate ? adcsVector(adcs.q_body_to_ecef_wxyz, 4, 5) : unavailable,
++    rate: estimate ? adcsVector(adcs.estimated_rate_body_rad_s, 3, 5) : unavailable,
++    bias: estimate ? adcsVector(adcs.gyro_bias_rad_s, 3, 5) : unavailable,
++    actuation: live ? (adcs.actuation_applied === true ? 'Applied' : current ? 'Idle' : 'Unconfirmed') : '---',
++    dipole: adcsVector(adcs.dipole_Am2, 3, 5),
++    pwm: adcsVector(adcs.signed_pwm, 3, 2, 100),
++    current: current ? adcsVector(adcs.torquer_current_A, 3, 2, 1000) : unavailable,
++    seq: adcsNumber(adcs.seq, 0),
++    sensor_packet: sensorPacket ? 'Valid' : unavailable,
++    sample_time: sensorPacket && Number.isFinite(sampleTime.getTime()) ? sampleTime.toISOString() : unavailable,
++    interval: adcsNumber(adcs.dt_s, 3),
++    missed: adcsNumber(adcs.missed_ticks, 0),
++    blank: live ? (adcs.blank_ack === true ? 'Yes' : 'No') : '---',
++    flight_quiet: adcs.blank_ack === true ? adcsNumber(adcs.flight_off_to_read_ms, 2) : unavailable,
++    sim_quiet: sensorPacket ? adcsNumber(adcs.sim_quiet_ms, 2) : unavailable,
++  };
++  for (const [field, value] of Object.entries(values)) {
++    document.getElementById('adcs_' + field).textContent = value;
++  }
+ }
+ 
+ function render(s) {
+@@ -460,6 +625,8 @@
+   document.getElementById('p_wl').textContent = d.wavelength_nm !== undefined ? d.wavelength_nm + ' nm' : '---';
+   document.getElementById('p_int').textContent = d.intensity_counts !== undefined ? d.intensity_counts : '---';
+ 
++  renderAdcs(s);
++
+   // events
+   const eDiv = document.getElementById('events');
+   eDiv.innerHTML = '';

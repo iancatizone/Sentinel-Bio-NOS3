@@ -1,0 +1,44 @@
+2026-12-05 08:38:40.004570 [ DEBUG ] - SimConfig::SimConfig:  sim_logger is NOW valid.
+2026-12-05 08:38:40.004802 [ INFO  ] - main:  "time" simulator starting
+2026-12-05 08:38:40.004988 [ DEBUG ] - SimConfig::run_simulator:  SimConfig is created, logger is valid, and run_simulator is starting.
+2026-12-05 08:38:40.009819 [ INFO  ] - SimConfig::get_config_for_simulator:  Loading plug-in library libnos_time_driver.so
+2026-12-05 08:38:40.025290 [ INFO  ] - SimHardwareModelFactory::RegisterMaker:  Registered hardware model for key TimeDriver
+2026-12-05 08:38:40.025495 [ DEBUG ] - SimConfig::get_config_for_simulator:  Configuration for simulator "time" is:
+
+2026-12-05 08:38:40.035082 [ DEBUG ] - 
+<?xml version="1.0" encoding="utf-8"?>
+<common>
+    <log-config-file>sim_log_config.xml</log-config-file>
+    <absolute-start-time>814254200.0</absolute-start-time>
+    <sim-microseconds-per-tick>10000</sim-microseconds-per-tick>
+    <real-microseconds-per-tick>10000</real-microseconds-per-tick>
+    <nos-connection-string>tcp://nos-engine-server:12001</nos-connection-string>
+</common>
+<simulator>
+    <name>time</name>
+    <active>true</active>
+    <library>libnos_time_driver.so</library>
+    <hardware-model>
+        <type>TimeDriver</type>
+        <connections>
+            <connection>
+                <type>time</type>
+                <nos-connection-string-override>tcp://nos-engine-server:12001</nos-connection-string-override>
+                <bus-name>command</bus-name>
+                <node-name>sc1-time-driver</node-name>
+            </connection>
+            <connection>
+                <type>command</type>
+                <bus-name>command</bus-name>
+                <node-name>time-command</node-name>
+            </connection>
+        </connections>
+    </hardware-model>
+</simulator>
+
+2026-12-05 08:38:40.035749 [ INFO  ] - SimHardwareModelFactory::Create:  Creating hardware model for key TimeDriver
+2026-12-05 08:38:40.083992 [ DEBUG ] - SimIHardwareModel::SimIHardwareModel:  Command node time-command now active on command bus command.
+2026-12-05 08:38:40.084197 [ DEBUG ] - TimeDriver::TimeDriver: Creating time sender
+
+2026-12-05 08:38:40.145379 [ DEBUG ] - TimeDriver::TimeDriver: Time sender created!
+
