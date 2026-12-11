@@ -13,7 +13,7 @@ It covers:
 - Performing a basic checkout
 - Stopping the simulation
 
-It does not cover custom Sentinel-Bio+ simulation implementation.
+For the Sentinel-Bio+ configuration, use the [digital FlatSat install and run guide](../flatsat/install-and-run.md).
 
 ## 2. Tested setup
 

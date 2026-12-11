@@ -168,6 +168,3 @@ evidence/test-records/
 
 Build log:
 evidence/logs/build.log
-
-Run log:
-evidence/logs/baseline-run.log (currently empty - re-capture per guide section 9)

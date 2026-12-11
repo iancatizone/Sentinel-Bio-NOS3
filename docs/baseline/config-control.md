@@ -7,11 +7,11 @@ This document defines what "the baseline" means for this repository, how it is i
 | Baseline ID | Description | NOS3 commit | Mission config | Status |
 |---|---|---|---|---|
 | `SBP-NOS3-BL-01` | Stock NOS3 reference mission, unmodified | `5a3bdee6be9a2c67fdf994ae6db56d5c60395302` | `cfg/nos3-mission.xml` default (cFS, COSMOS, `STF1`, `sc-mission-config.xml`) | Superseded by BL-02 for Sentinel-Bio+ work; kept as the stock reference |
-| `SBP-NOS3-BL-02` | BL-01 plus the custom `sentinelbio_flatsat_eps` 2.0.0 component as the configured EPS (replaces the generic EPS simulator; LC battery watchpoints 27/28 disabled) | `5a3bdee6be9a2c67fdf994ae6db56d5c60395302` + EPS integration (installed 2026-11-18) | Same as BL-01, with `components/eps/enable = true` and `sentinelbio_flatsat_eps_sim` in `cfg/sims/nos3-simulator.xml` | Candidate. Needs updated `baseline-versions.txt`, a BL-02 build/run guide, and signed-off evidence |
+| `SBP-NOS3-BL-02` | BL-01 plus the custom `sentinelbio_flatsat_eps` 2.0.0 component as the configured EPS (replaces the generic EPS simulator; LC battery watchpoints 27/28 disabled) | `5a3bdee6be9a2c67fdf994ae6db56d5c60395302` + EPS integration (installed 2026-11-18) | Same as BL-01, with `components/eps/enable = true` and `sentinelbio_flatsat_eps_sim` in `cfg/sims/nos3-simulator.xml` | Candidate. See the [component installation and checkout](../../nos3/components/sentinelbio_flatsat_eps/INSTALL.md). The version record and formal sign-off are pending. |
 
 The full record of submodule revisions, tool versions, and container images is in [evidence/baseline-versions.txt](../../evidence/baseline-versions.txt). A baseline is defined by all of these together, not only the top-level NOS3 commit.
 
-The working NOS3 tree for `BL-02` is stored in this repository under `nos3/`. Treat `nos3/` as controlled code: documentation changes go in `docs/` and `evidence/`, and changes to `nos3/` go through the change process below.
+The working tree under `nos3/` also contains the [dedicated digital FlatSat](../flatsat/install-and-run.md). Treat `nos3/` as controlled code. Project documentation and evidence live under `docs/` and `evidence/`. Changes to `nos3/` go through the process below.
 
 ## 2. What is under control
 
@@ -38,7 +38,7 @@ The working NOS3 tree for `BL-02` is stored in this repository under `nos3/`. Tr
 
 - Use lowercase with hyphens: `baseline-build-run.md`, not `Baseline Build Run.md`.
 - Test records: `evidence/test-records/YYYY-MM-DD-<short-title>.md`.
-- Logs: `evidence/logs/YYYY-MM-DD-<what>.log`. Logs without a date (`build.log`, `baseline-run.log`) belong to `BL-01`.
+- Logs: `evidence/logs/YYYY-MM-DD-<what>.log`. The archived `build.log` belongs to `BL-01`.
 - Screenshots: `evidence/screenshots/<what-it-shows>.png`. Add `-1`, `-2`, and so on for a series.
 
 ### File formats

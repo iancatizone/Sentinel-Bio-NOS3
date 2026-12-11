@@ -1,7 +1,7 @@
 # EPS Command and Telemetry Interface Definition
 
 Document ID: `SBP-IF-EPS-01`, revision A (draft), November 20, 2026.
-Applies to: `sentinelbio_flatsat_eps` component version `2.0.0`, baseline `SBP-NOS3-BL-02` (candidate).
+Applies to `sentinelbio_flatsat_eps` component version `2.0.0` in baseline `SBP-NOS3-BL-02` (candidate). For packet definitions used by the dedicated digital FlatSat, see [FlatSat ground definitions](../../nos3/components/sentinelbio_flatsat/gsw/README.md).
 
 Sprint 4 deliverables (execution plan §7.4): "Updated OBC/EPS and external-interface definitions" and "Common telemetry/interface definition for the modeled/emulated function." Any FlatSat or Arduino EPS representation must use this same logical contract so results can be compared without changing the mission-level definition.
 
@@ -94,7 +94,7 @@ stateDiagram-v2
 
 ## 6. Load pulses (simulator-side)
 
-The hardware simulator can apply pulses of more or less load to any rail. During a pulse, the rail's current (and therefore shunt voltage and power) changes in HK. The rail voltage stays at its defined value. This has been observed in HK as a current increase on the pulsed rail. Pulses are a simulation input only; they do not appear as an FSW command and are not part of the flight command set.
+The November 2026 VM checkout reported an increase in the pulsed rail’s current in housekeeping telemetry. The load-pulse input was exercised on that VM as a simulator input and has no cFS command in this interface.
 
 Open item EPS-OI-01: record the pulse command syntax and commit the pulse-capable simulator source. See [the EPS component note](../sprint4/eps-component.md#5-known-limitations-and-open-items).
 
