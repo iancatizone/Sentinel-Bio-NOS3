@@ -1,1 +1,0 @@
-/usr/bin/gcc -fPIC -shared  -o fs_eps.so CMakeFiles/fs_eps.dir/fs_eps_app.c.o CMakeFiles/fs_eps.dir/fs_app.c.o CMakeFiles/fs_eps.dir/home/jstar/Desktop/github-nos3/components/sentinelbio_flatsat/fsw/shared/fs_core.c.o CMakeFiles/fs_eps.dir/home/jstar/Desktop/github-nos3/components/sentinelbio_flatsat/fsw/shared/fs_eps_tcp.c.o  -lm 

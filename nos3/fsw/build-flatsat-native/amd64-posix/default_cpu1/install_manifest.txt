@@ -1,6 +1,0 @@
-/home/jstar/Desktop/github-nos3/fsw/build-flatsat-native/exe/cpu1/cf/cfe_es_startup.scr
-/home/jstar/Desktop/github-nos3/fsw/build-flatsat-native/exe/cpu1/cf/fs_cdh.so
-/home/jstar/Desktop/github-nos3/fsw/build-flatsat-native/exe/cpu1/cf/fs_eps.so
-/home/jstar/Desktop/github-nos3/fsw/build-flatsat-native/exe/cpu1/cf/fs_health.so
-/home/jstar/Desktop/github-nos3/fsw/build-flatsat-native/exe/cpu1/cf/fs_payload.so
-/home/jstar/Desktop/github-nos3/fsw/build-flatsat-native/exe/cpu1/core-cpu1

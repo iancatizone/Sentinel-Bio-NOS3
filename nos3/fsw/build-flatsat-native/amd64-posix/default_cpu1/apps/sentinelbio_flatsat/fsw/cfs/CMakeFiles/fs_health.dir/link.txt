@@ -1,1 +1,0 @@
-/usr/bin/gcc -fPIC -shared  -o fs_health.so CMakeFiles/fs_health.dir/fs_health_app.c.o CMakeFiles/fs_health.dir/fs_app.c.o CMakeFiles/fs_health.dir/home/jstar/Desktop/github-nos3/components/sentinelbio_flatsat/fsw/shared/fs_core.c.o  -lm 
